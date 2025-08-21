@@ -1,139 +1,89 @@
+-- Departments Table
+CREATE TABLE Departments (
+    DepartmentID INT PRIMARY KEY,
+    DepartmentName VARCHAR(50) NOT NULL UNIQUE
+);
 
-	-- question 1 
+-- Students Table
+CREATE TABLE Students (
+    StudentID INT PRIMARY KEY,
+    Name VARCHAR(50) NOT NULL,
+    Age INT CHECK (Age >= 17),
+    DepartmentID INT,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID)
+);
 
-	--- tables creation 
+-- Courses Table
+CREATE TABLE Courses (
+    CourseID INT PRIMARY KEY,
+    CourseName VARCHAR(50) NOT NULL,
+    DepartmentID INT,
+    FOREIGN KEY (DepartmentID) REFERENCES Departments(DepartmentID)
+);
 
-	create table departments(
-	departmentid int primary key,
-	departmentname varchar(50) not null unique)
-  
+-- Insert Departments
+INSERT INTO Departments (DepartmentID, DepartmentName) VALUES
+(1, 'Computer Science'),
+(2, 'Mechanical'),
+(3, 'Electrical'),
+(4, 'Civil'),
+(5, 'Electronics');
 
-	create table students( 
-	studentid int primary key,
-	name varchar(50) not null ,
-	age int check (age >=17),
-	departmentid int foreign key  references departments(departmentid))
+-- Insert Students
+INSERT INTO Students (StudentID, Name, Age, DepartmentID) VALUES
+(101, 'Ravi Kumar', 19, 1),
+(102, 'Anita Sharma', 22, 5),
+(103, 'Vikram Singh', 18, 2),
+(104, 'Neha Verma', 21, 1),
+(105, 'Arjun Patel', 23, 3);
 
-	create table courses(
-	courseid int primary key,
-	coursename varchar(60) not null,
-	departmentid int foreign key references departments(departmentid))
+-- Insert Courses
+INSERT INTO Courses (CourseID, CourseName, DepartmentID) VALUES
+(201, 'DBMS', 1),
+(202, 'Thermodynamics', 2),
+(203, 'Circuits', 3),
+(204, 'Structures', 4),
+(205, 'Artificial Intelligence', 1),
+(206, 'Microprocessors', 5);
 
+-- 1. Display all students whose age is greater than 20
+SELECT * FROM Students
+WHERE Age > 20;
 
-	--  question 2
- 
-	----   inserting
-	select * from departments
+-- 2. Display all courses of the "Computer Science" department
+SELECT C.CourseName 
+FROM Courses C
+JOIN Departments D ON C.DepartmentID = D.DepartmentID
+WHERE D.DepartmentName = 'Computer Science';
 
-	insert into departments 
-	values
-	(1, 'Computer Science'),
-	(2, 'mechanical'),
-	(3, 'electrical'),
-	(4, 'civil'),
-	(5, 'electronics')
+-- 3. Display all students who belong to the "Electronics" department
+SELECT S.Name, S.Age 
+FROM Students S
+JOIN Departments D ON S.DepartmentID = D.DepartmentID
+WHERE D.DepartmentName = 'Electronics';
 
+-- 4. Display students whose age is between 18 and 22
+SELECT * FROM Students
+WHERE Age BETWEEN 18 AND 22;
 
-	select * from students
+-- 1. INNER JOIN Students with Departments 
+-- (Show student names with their department names)
+SELECT S.Name AS StudentName, D.DepartmentName
+FROM Students S
+INNER JOIN Departments D ON S.DepartmentID = D.DepartmentID;
 
-	insert into students
-	values
-	(1,'sandeep',26,1),
-	(2,'bhannu',18,1),
-	(3,'yuva',28,2),
-	(4,'kumar',33,5),
-	(5,'aswini',30,1),
-	(6,'sigarappa',68,2),
-	(7,'manjula',59,3),
-	(8,'abhi',26,4),
-	(9,'pooji',26,3),
-	(10,'sriram',26,2)
+-- 2. LEFT JOIN Courses with Departments 
+-- (Show all courses even if some department does not exist)
+SELECT C.CourseName, D.DepartmentName
+FROM Courses C
+LEFT JOIN Departments D ON C.DepartmentID = D.DepartmentID;
 
-
-
-	select * from courses
-
-
-	insert into courses 
-	values 
-	(1,'SQL',1),
-	(2,'fullstock',5),
-	(3,'fullstock',2),
-	(4,'FRONTEND',3),
-	(5,'BACKEND',4),
-	(6,'fullstock',1),
-	(7,'PYTHON',1),
-	(8,'data_analyst',2),
-	(9,'ai',3),
-	(10,'ml',4),
-	(11,'powerbi',5),
-	(12,'games',1),
-	(13,'songs',2),
-	(14,'frustration',3),
-	(15,'boring',4)
-
-
-	-- question 3
-
-	-- where and operators
-
-	-- display all students whose age is greater than 20
-
-
-	select age from students where age>20
-
-	--  or  --
-	select * from students where age>20
-
-
-	--display all courses of the "computer science' department.
-
-
-	SELECT * 
-	FROM Courses, Departments
-	WHERE Courses.DepartmentID = Departments.DepartmentID
-	AND Departments.DepartmentName = 'Computer Science'
-
-	-- display students whose age is between 18 and 22
-
-	select * from students where age between 18 and 22
-
- 
-
-	-- question 4
-
-	-- joins (left ,inner ,right)
-
-	--inner join 
-	-- students with departments to show students names with their department names.
-
-
-	select s.studentid, s.name, d.departmentname
-	from students s
-	inner join departments d
-	on s.departmentid = d.departmentid;
-
-
-	-- left join
-	--courses eith departments to show all courses, even if some departments does not exist.
-
-	select c.*, c.coursename, d.departmentname from courses c
-	left join departments d
-	on c.courseid= d.departmentid
-	/*
-	select c.coursename, d.departmentname
-	from courses c
-	left join departments d
-	on c.departmentid = d.departmentid;
-	*/
-
-	-- right join 
-	-- students with courses to show all courses ,even if no students has enrolled in them.
-
-	select s.studentid, s.name, c.coursename from students s
-	right join courses c
-	on c.courseid=s.studentid
-
-
-
+-- 3. RIGHT JOIN Students with Courses 
+-- (Show all courses, even if no student has enrolled in them)
+-- Note: Since we don’t have a Student-Course enrollment table,
+-- we can assume a hypothetical relation. 
+-- If not, RIGHT JOIN Students with Departments + Courses mapping.
+SELECT S.Name AS StudentName, C.CourseName
+FROM Students S
+RIGHT JOIN Courses C ON S.DepartmentID = C.DepartmentID;
 
